@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangMaster Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#070b12;--card:#0e1722;--card2:#121e2e;--border:#1a2a3d;--text:#dce6f0;--dim:#5e7a96;--mint:#00ddb3;--gold:#f5b731;--pink:#e64590;--blue:#4a90d9;--purple:#7c8aff;--red:#e64a19}
+        body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+        ::-webkit-scrollbar{width:5px}
+        ::-webkit-scrollbar-track{background:var(--bg)}
+        ::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+
+        .glow{position:fixed;border-radius:50%;filter:blur(120px);opacity:.15;pointer-events:none;z-index:0}
+        .g1{width:400px;height:400px;background:var(--mint);top:-150px;left:-150px;animation:gf 20s ease-in-out infinite}
+        .g2{width:300px;height:300px;background:var(--gold);bottom:-100px;right:-100px;animation:gf 20s ease-in-out infinite reverse}
+        .g3{width:250px;height:250px;background:var(--pink);top:50%;left:60%;animation:gf 25s ease-in-out infinite 5s}
+        @keyframes gf{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.1)}66%{transform:translate(-20px,25px) scale(.95)}}
+
+        nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(7,11,18,.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);height:56px}
+        .nav-in{max-width:1200px;margin:0 auto;height:100%;display:flex;align-items:center;padding:0 16px;gap:10px}
+        .logo{font-family:'Outfit';font-weight:800;font-size:1.15rem;color:var(--mint);display:flex;align-items:center;gap:7px;cursor:pointer;flex-shrink:0}
+        .logo i{color:var(--gold);font-size:1.2rem;animation:logospin 4s linear infinite}
+        @keyframes logospin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+        .menu-btn{display:none;background:none;border:none;color:var(--text);font-size:1.25rem;cursor:pointer;padding:4px}
+        .nav-links{display:flex;gap:2px;flex:1;justify-content:center;overflow-x:auto;scrollbar-width:none}
+        .nav-links::-webkit-scrollbar{display:none}
+        .nav-links a{color:var(--dim);text-decoration:none;padding:6px 11px;border-radius:8px;font-weight:700;font-size:.73rem;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px}
+        .nav-links a i{font-size:.7rem}
+        .nav-links a:hover,.nav-links a.active{color:var(--mint);background:rgba(0,221,179,.08)}
+        .lang-box{display:flex;gap:3px;background:var(--card);border-radius:10px;padding:3px;border:1px solid var(--border);flex-shrink:0}
+        .lang-btn{padding:5px 13px;border-radius:8px;font-weight:800;font-size:.72rem;cursor:pointer;border:none;background:transparent;color:var(--dim);transition:all .25s;font-family:'Outfit'}
+        .lang-btn.on{color:#fff}
+        .lang-btn[data-l="en"].on{background:var(--blue);box-shadow:0 2px 14px rgba(74,144,217,.4)}
+        .lang-btn[data-l="de"].on{background:var(--pink);box-shadow:0 2px 14px rgba(230,69,144,.4)}
+        .lang-btn[data-l="ru"].on{background:var(--purple);box-shadow:0 2px 14px rgba(124,138,255,.4)}
+        .lang-btn[data-l="tr"].on{background:var(--red);box-shadow:0 2px 14px rgba(230,74,25,.4)}
+        .coins{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(245,183,49,.1),rgba(0,221,179,.06));border:1px solid rgba(245,183,49,.2);padding:4px 12px;border-radius:16px;font-weight:800;font-size:.8rem;flex-shrink:0}
+        .coins i{color:var(--gold)}
+        @media(max-width:800px){
+            .nav-links{position:fixed;top:56px;left:0;right:0;background:rgba(7,11,18,.97);backdrop-filter:blur(24px);flex-direction:column;padding:12px 16px;gap:4px;border-bottom:1px solid var(--border);display:none;z-index:99}
+            .nav-links.show{display:flex}
+            .nav-links a{padding:11px 16px;font-size:.85rem}
+            .menu-btn{display:block}
+            .coins span{display:none}
+        }
+
+        main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:76px 16px 60px}
+        .page{display:none}
+        .page.active{display:block;animation:pgin .35s ease}
+        @keyframes pgin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+        .sec-title{font-family:'Outfit';font-size:1.15rem;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:9px}
+        .sec-title i{color:var(--mint);font-size:.95rem}
+        .sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+
+        .card{background:linear-gradient(145deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:16px;transition:all .25s}
+        .card:hover{border-color:#243a55;transform:translateY(-2px)}
+
+        .btn{padding:10px 26px;border-radius:11px;font-weight:700;font-size:.84rem;cursor:pointer;transition:all .22s;border:none;font-family:'Nunito';display:inline-flex;align-items:center;gap:7px}
+        .btn:active{transform:scale(.96)}
+        .btn-mint{background:var(--mint);color:var(--bg)}
+        .btn-mint:hover{box-shadow:0 4px 22px rgba(0,221,179,.35);transform:translateY(-1px)}
+        .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--dim)}
+        .btn-ghost:hover{border-color:var(--dim);color:var(--text)}
+        .btn-pink{background:linear-gradient(135deg,var(--pink),#c43a78);color:#fff}
+        .btn-pink:hover{box-shadow:0 4px 22px rgba(230,69,144,.35);transform:translateY(-1px)}
+        .btn-pink.recording{animation:recpulse 1s infinite}
+        @keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(230,69,144,.5)}50%{box-shadow:0 0 0 16px rgba(230,69,144,0)}}
+        .btn-red{background:rgba(230,69,144,.08);border:1px solid rgba(230,69,144,.25);color:var(--pink)}
+        .btn-red:hover{background:rgba(230,69,144,.15)}
+
+        .icon-btn{width:48px;height:48px;border-radius:13px;border:1px solid var(--border);background:var(--card);color:var(--dim);font-size:1.15rem;cursor:pointer;transition:all .22s;display:flex;align-items:center;justify-content:center}
+        .icon-btn:hover{border-color:var(--mint);color:var(--mint);background:rgba(0,221,179,.06);transform:scale(1.08)}
+        .icon-btn:hover.red{border-color:var(--pink);color:var(--pink);background:rgba(230,69,144,.06)}
+
+        /* HERO */
+        .hero{text-align:center;padding:30px 0 16px}
+        .hero-badge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,rgba(0,221,179,.08),rgba(245,183,49,.04));border:1px solid rgba(0,221,179,.18);padding:6px 16px;border-radius:24px;font-size:.78rem;font-weight:700;color:#33ffcc;margin-bottom:16px}
+        .hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:blink 2s infinite}
+        @keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(1.6)}}
+        .hero h1{font-family:'Outfit';font-size:clamp(1.6rem,5vw,2.8rem);font-weight:900;line-height:1.08;margin-bottom:12px}
+        .hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--mint),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .hero p{color:var(--dim);font-size:.92rem;max-width:480px;margin:0 auto 22px;line-height:1.65}
+        .hero-stats{display:flex;justify-content:center;gap:30px;flex-wrap:wrap;margin-bottom:26px}
+        .hero-stats div{text-align:center}
+        .hero-stats .num{font-family:'Outfit';font-size:1.5rem;font-weight:800;color:var(--mint)}
+        .hero-stats .lab{font-size:.7rem;color:var(--dim);margin-top:2px}
+
+        .home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+        .home-card{cursor:pointer;overflow:hidden}
+        .home-card img{width:100%;height:130px;object-fit:cover;display:block}
+        .home-card .info{padding:16px}
+        .home-card h3{font-family:'Outfit';font-size:.95rem;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+        .home-card p{color:var(--dim);font-size:.76rem;line-height:1.5}
+        .home-card .tag{display:inline-block;margin-top:8px;font-size:.62rem;padding:3px 9px;border-radius:6px;font-weight:700}
+
+        /* FLASHCARDS */
+        .fc-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px}
+        .fc-dots{display:flex;gap:5px}
+        .fc-dot{width:11px;height:11px;border-radius:50%;background:var(--border);transition:.3s}
+        .fc-dot.ok{background:var(--mint)}
+        .fc-dot.fail{background:var(--pink)}
+        .fc-dot.current{border:2px solid var(--mint);background:transparent}
+        .fc-flip{width:100%;max-width:440px;min-height:230px;perspective:800px;cursor:pointer}
+        .fc-inner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .5s;transform-style:preserve-3d}
+        .fc-inner.flipped{transform:rotateY(180deg)}
+        .fc-face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;border-radius:18px}
+        .fc-front{background:linear-gradient(145deg,var(--card),var(--card2));border:1px solid var(--border)}
+        .fc-back{background:linear-gradient(145deg,#0f1e2e,#0b1520);border:1px solid rgba(0,221,179,.2);transform:rotateY(180deg)}
+        .fc-word{font-family:'Outfit';font-size:2.2rem;font-weight:900;margin-bottom:6px}
+        .fc-phon{color:var(--mint);font-size:.85rem;font-weight:600}
+        .fc-trans{color:var(--dim);font-size:.85rem;margin-bottom:4px}
+        .fc-ex{color:#3a5570;font-size:.78rem;font-style:italic;margin-top:10px;text-align:center}
+        .fc-hint{color:var(--dim);font-size:.75rem;margin-top:14px}
+        .fc-actions{display:flex;gap:10px;align-items:center}
+        .fc-result{text-align:center;padding:40px 20px}
+        .fc-result .big{font-family:'Outfit';font-size:3.5rem;font-weight:900;color:var(--mint)}
+        .fc-result .sub{color:var(--dim);margin-top:6px;font-size:.9rem}
+        .fc-result .stars{font-size:2rem;margin-bottom:14px}
+
+        /* PRONUNCIATION */
+        .pr-wrap{max-width:620px;margin:0 auto;padding:20px}
+        .pr-counter{text-align:center;margin-bottom:16px}
+        .pr-counter .num{font-family:'Outfit';font-size:1.8rem;font-weight:800;color:var(--mint)}
+        .pr-counter .lab{color:var(--dim);font-size:.75rem}
+        .pr-card{text-align:center;padding:32px;margin-bottom:16px}
+        .pr-word{font-family:'Outfit';font-size:2.4rem;font-weight:900;margin-bottom:6px}
+        .pr-phon{color:var(--mint);font-size:.88rem;font-weight:600;margin-bottom:6px}
+        .pr-hint{color:var(--dim);font-size:.8rem;margin-bottom:18px}
+        .pr-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+        .pr-msg{margin-top:16px;padding:14px 18px;border-radius:12px;font-weight:700;font-size:.88rem}
+        .pr-msg.good{background:rgba(0,221,179,.08);border:1px solid rgba(0,221,179,.2);color:var(--mint)}
+        .pr-msg.ok{background:rgba(245,183,49,.08);border:1px solid rgba(245,183,49,.2);color:var(--gold)}
+        .pr-msg.bad{background:rgba(230,69,144,.08);border:1px solid rgba(230,69,144,.2);color:var(--pink)}
+
+        /* GRAMMAR */
+        .gr-wrap{max-width:720px;margin:0 auto;padding:20px}
+        .gr-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:20px}
+        .gr-topic{padding:20px;cursor:pointer;text-align:left}
+        .gr-topic.active{border-color:var(--mint);background:rgba(0,221,179,.03)}
+        .gr-topic h3{font-family:'Outfit';font-size:.95rem;font-weight:700;margin-bottom:5px}
+        .gr-topic p{color:var(--dim);font-size:.74rem}
+        .gr-topic .num{color:var(--mint);font-family:'Outfit';font-weight:800;font-size:.7rem;margin-bottom:6px}
+        .gr-lesson{padding:28px;display:none}
+        .gr-lesson.active{display:block;animation:pgin .3s ease}
+        .gr-lesson h2{font-family:'Outfit';font-size:1.3rem;font-weight:800;margin-bottom:14px}
+        .gr-rule{background:rgba(0,221,179,.04);border-left:3px solid var(--mint);padding:14px 18px;border-radius:0 12px 12px 0;margin-bottom:20px;color:#a8c0d8;font-size:.88rem;line-height:1.75}
+        .gr-rule i{color:var(--gold);margin-right:6px}
+        .gr-exercise{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px}
+        .gr-exercise p{font-size:.9rem;margin-bottom:12px;font-weight:600}
+        .gr-opts{display:flex;flex-direction:column;gap:6px}
+        .gr-opt{padding:11px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:#a8c0d8;font-size:.84rem;cursor:pointer;transition:all .2s;text-align:left;font-family:'Nunito'}
+        .gr-opt:hover:not(:disabled){border-color:#2a4060;background:var(--card)}
+        .gr-opt.correct{border-color:var(--mint);background:rgba(0,221,179,.1);color:var(--mint)}
+        .gr-opt.wrong{border-color:var(--pink);background:rgba(230,69,144,.1);color:var(--pink)}
+        .gr-opt:disabled{cursor:default;opacity:.65}
+        .gr-score-box{text-align:center;margin-top:20px;padding:18px}
+        .gr-score-box .n{font-family:'Outfit';font-size:2rem;font-weight:800;color:var(--mint)}
+        .gr-score-box .l{color:var(--dim);font-size:.78rem}
+
+        /* VOCABULARY */
+        .voc-wrap{max-width:820px;margin:0 auto;padding:20px}
+        .voc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+        .voc-header .count{font-family:'Outfit';font-size:1.5rem;font-weight:800;color:var(--mint)}
+        .voc-header .lab{color:var(--dim);font-size:.78rem}
+        .voc-filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+        .voc-filter{padding:6px 14px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:.73rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Nunito'}
+        .voc-filter:hover,.voc-filter.on{border-color:var(--mint);color:var(--mint);background:rgba(0,221,179,.05)}
+        .voc-search{margin-bottom:14px}
+        .voc-search input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px 16px;color:var(--text);font-size:.86rem;font-family:'Nunito';outline:none;transition:border .2s}
+        .voc-search input:focus{border-color:var(--mint)}
+        .voc-search input::placeholder{color:#2a4060}
+        .voc-list{display:flex;flex-direction:column;gap:6px}
+        .voc-row{padding:14px 18px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s}
+        .voc-row:hover{transform:translateX(4px);border-color:#243a55}
+        .voc-row .w{font-weight:700;font-size:.93rem}
+        .voc-row .t{color:var(--dim);font-size:.76rem;margin-top:2px}
+        .voc-row .right{display:flex;align-items:center;gap:8px}
+        .voc-row .cat-tag{font-size:.62rem;padding:3px 9px;border-radius:6px;background:rgba(0,221,179,.07);color:var(--mint);font-weight:700}
+        .voc-empty{text-align:center;padding:50px 20px;color:#2a4060}
+        .voc-empty i{font-size:2rem;display:block;margin-bottom:10px}
+
+        /* QUIZ */
+        .qz-wrap{max-width:620px;margin:0 auto;padding:20px}
+        .qz-start{text-align:center;padding:36px 20px}
+        .qz-start h2{font-family:'Outfit';font-size:1.7rem;font-weight:900;margin-bottom:8px}
+        .qz-start p{color:var(--dim);font-size:.9rem;margin-bottom:24px}
+        .qz-types{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;text-align:left}
+        .qz-type-btn{padding:16px 18px;border-radius:14px;border:1px solid var(--border);background:linear-gradient(145deg,var(--card),var(--card2));color:#a8c0d8;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .25s;display:flex;align-items:center;gap:12px;font-family:'Nunito'}
+        .qz-type-btn:hover{border-color:var(--mint);transform:translateY(-2px)}
+        .qz-type-btn.selected{border-color:var(--mint);background:rgba(0,221,179,.04);color:var(--mint)}
+        .qz-type-btn .ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+        .qz-game{display:none}
+        .qz-game.active{display:block;animation:pgin .3s ease}
+        .qz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+        .qz-header .prog{color:var(--dim);font-weight:700;font-size:.82rem}
+        .qz-header .pts{color:var(--gold);font-weight:800;font-size:.88rem;display:flex;align-items:center;gap:5px}
+        .qz-timer-bar{width:100%;height:5px;background:var(--border);border-radius:3px;margin-bottom:18px;overflow:hidden}
+        .qz-timer-fill{height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));border-radius:3px;transition:width .1s linear}
+        .qz-question{padding:28px;margin-bottom:16px;text-align:center}
+        .qz-question h3{font-size:1.15rem;font-weight:700;margin-bottom:6px}
+        .qz-question .clue{color:var(--dim);font-size:.82rem}
+        .qz-options{display:flex;flex-direction:column;gap:8px}
+        .qz-opt{padding:14px 18px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.2);color:#a8c0d8;font-size:.9rem;cursor:pointer;transition:all .2s;text-align:left;font-family:'Nunito'}
+        .qz-opt:hover:not(:disabled){border-color:#2a4060;background:var(--card)}
+        .qz-opt.correct{border-color:var(--mint);background:rgba(0,221,179,.1);color:var(--mint)}
+        .qz-opt.wrong{border-color:var(--pink);background:rgba(230,69,144,.1);color:var(--pink)}
+        .qz-opt:disabled{cursor:default}
+        .qz-result{text-align:center;padding:40px 20px}
+        .qz-result .big{font-family:'Outfit';font-size:4rem;font-weight:900;color:var(--mint)}
+        .qz-result .sub{color:var(--dim);font-size:.95rem;margin:8px 0 20px}
+        .qz-result .stars{font-size:2rem;margin-bottom:18px}
+
+        /* CULTURE */
+        .cul-wrap{padding:20px}
+        .cul-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+        .cul-card{cursor:pointer;overflow:hidden}
+        .cul-card img{width:100%;height:150px;object-fit:cover;display:block;transition:transform .4s}
+        .cul-card:hover img{transform:scale(1.06)}
+        .cul-card .body{padding:16px}
+        .cul-card h3{font-family:'Outfit';font-size:.98rem;font-weight:700;margin-bottom:5px}
+        .cul-card p{color:var(--dim);font-size:.76rem;line-height:1.55}
+        .cul-card .tag{display:inline-block;margin-top:9px;font-size:.62rem;padding:3px 9px;border-radius:6px;font-weight:700}
+
+        /* PROFILE */
+        .prf-wrap{max-width:620px;margin:0 auto;padding:20px}
+        .prf-hero{padding:32px;text-align:center;margin-bottom:18px}
+        .prf-avatar{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Outfit';font-size:2.2rem;font-weight:900;color:var(--bg);margin:0 auto 14px;box-shadow:0 4px 30px rgba(0,221,179,.2)}
+        .prf-name{font-family:'Outfit';font-size:1.4rem;font-weight:800;margin-bottom:4px}
+        .prf-date{color:var(--dim);font-size:.78rem}
+        .prf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+        .prf-stat{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center}
+        .prf-stat .n{font-family:'Outfit';font-size:1.4rem;font-weight:800;color:var(--mint)}
+        .prf-stat .l{font-size:.7rem;color:var(--dim);margin-top:3px}
+        .prf-badges h3{font-family:'Outfit';font-size:1rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+        .prf-badges h3 i{color:var(--gold)}
+        .prf-badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:22px}
+        .prf-badge{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center;transition:.2s}
+        .prf-badge.has{border-color:rgba(245,183,49,.3);background:rgba(245,183,49,.03)}
+        .prf-badge .ico{font-size:1.5rem;margin-bottom:5px}
+        .prf-badge .nm{font-size:.7rem;font-weight:700}
+        .prf-badge.no{opacity:.3}
+
+        /* TOAST */
+        .toast-box{position:fixed;top:66px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+        .toast{padding:12px 18px;border-radius:12px;font-size:.82rem;font-weight:700;pointer-events:auto;animation:tin .3s ease,tout .3s ease 2s forwards;display:flex;align-items:center;gap:8px;max-width:320px}
+        .toast.ok{background:rgba(0,221,179,.12);border:1px solid rgba(0,221,179,.25);color:var(--mint)}
+        .toast.err{background:rgba(230,69,144,.12);border:1px solid rgba(230,69,144,.25);color:var(--pink)}
+        .toast.info{background:rgba(245,183,49,.12);border:1px solid rgba(245,183,49,.25);color:var(--gold)}
+        @keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes tout{to{opacity:0;transform:translateX(30px)}}
+
+        /* MODAL */
+        .modal-overlay{position:fixed;inset:0;background:rgba(3,5,8,.82);z-index:150;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
+        .modal-overlay.open{display:flex;animation:pgin .2s ease}
+        .modal-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:30px;max-width:480px;width:100%;max-height:80vh;overflow-y:auto}
+        .modal-box h2{font-family:'Outfit';font-size:1.2rem;font-weight:800;margin-bottom:14px}
+        .modal-box p{color:var(--dim);font-size:.86rem;line-height:1.65;margin-bottom:10px}
+        .modal-box .modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+    </style>
+</head>
+<body>
+
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+<div class="glow g3"></div>
+
+<nav>
+    <div class="nav-in">
+        <div class="logo" onclick="go('home')"><i class="fas fa-language"></i> LangMaster</div>
+        <button class="menu-btn" onclick="document.getElementById('navMenu').classList.toggle('show')"><i class="fas fa-bars"></i></button>
+        <div class="nav-links" id="navMenu">
+            <a class="active" onclick="go('home')"><i class="fas fa-home"></i> Bosh sahifa</a>
+            <a onclick="go('flash')"><i class="fas fa-clone"></i> Kartochkalar</a>
+            <a onclick="go('pron')"><i class="fas fa-microphone"></i> Talaffuz</a>
+            <a onclick="go('gram')"><i class="fas fa-book-open"></i> Grammatika</a>
+            <a onclick="go('vocab')"><i class="fas fa-spell-check"></i> Lug'at</a>
+            <a onclick="go('quiz')"><i class="fas fa-bolt"></i> Quiz</a>
+            <a onclick="go('culture')"><i class="fas fa-globe-americas"></i> Madaniyat</a>
+            <a onclick="go('prof')"><i class="fas fa-user-circle"></i> Profil</a>
+        </div>
+        <div class="lang-box">
+            <button class="lang-btn on" data-l="en" onclick="setLang('en')">EN</button>
+            <button class="lang-btn" data-l="de" onclick="setLang('de')">DE</button>
+            <button class="lang-btn" data-l="ru" onclick="setLang('ru')">RU</button>
+            <button class="lang-btn" data-l="tr" onclick="setLang('tr')">TR</button>
+        </div>
+        <div class="coins"><i class="fas fa-coins"></i><span id="coinDisp">0</span></div>
+    </div>
+</nav>
+
+<div class="toast-box" id="toastBox"></div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)hideModal()">
+    <div class="modal-box" id="modalBox"></div>
+</div>
+
+<main>
+
+<div class="page active" id="p-home">
+    <div class="hero">
+        <div class="hero-badge"><div class="dot"></div> AI bilan o'rganish faol</div>
+        <h1>4 tilda <em>gaplashni</em><br>o'rganishni boshla</h1>
+        <p>Ingliz, Nemis, Rus va Turk tillarini zamonaviy usullar bilan o'rganing. Barcha tugmalar ishlaydi!</p>
+        <div class="hero-stats">
+            <div><div class="num">320</div><div class="lab">So'zlar</div></div>
+            <div><div class="num">48</div><div class="lab">Darslar</div></div>
+            <div><div class="num">24</div><div class="lab">Testlar</div></div>
+            <div><div class="num">12K+</div><div class="lab">Foydalanuvchilar</div></div>
+        </div>
+    </div>
+    <div class="home-grid" id="homeGrid"></div>
+</div>
+
+<div class="page" id="p-flash">
+    <div class="sec-title"><i class="fas fa-clone"></i> Kartochkalar</div>
+    <div class="fc-wrap" id="fcArea"></div>
+</div>
+
+<div class="page" id="p-pron">
+    <div class="sec-title"><i class="fas fa-microphone"></i> Talaffuz mashg'uloti</div>
+    <div class="pr-wrap" id="prArea"></div>
+</div>
+
+<div class="page" id="p-gram">
+    <div class="sec-title"><i class="fas fa-book-open"></i> Grammatika</div>
+    <div class="gr-wrap" id="grArea"></div>
+</div>
+
+<div class="page" id="p-vocab">
+    <div class="sec-title"><i class="fas fa-spell-check"></i> Lug'at</div>
+    <div class="voc-wrap" id="vocArea"></div>
+</div>
+
+<div class="page" id="p-quiz">
+    <div class="sec-title"><i class="fas fa-bolt"></i> Quiz</div>
+    <div class="qz-wrap" id="qzArea"></div>
+</div>
+
+<div class="page" id="p-culture">
+    <div class="sec-title"><i class="fas fa-globe-americas"></i> Madaniyat va faktlar</div>
+    <div class="cul-wrap" id="culArea"></div>
+</div>
+
+<div class="page" id="p-prof">
+    <div class="sec-title"><i class="fas fa-user-circle"></i> Profil</div>
+    <div class="prf-wrap" id="prfArea"></div>
+</div>
+
+</main>
+
+<script>
+/* ===== MA'LUMOTLAR ===== */
+var D={
+en:{name:'Ingliz tili',color:'#4a90d9',words:[
+{w:'Hello',t:'Salom',p:'/həˈloʊ/',c:'Salomlashish',e:'Hello, how are you?'},
+{w:'Goodbye',t:'Xayr',p:'/ɡʊdˈbaɪ/',c:'Salomlashish',e:'Goodbye, see you tomorrow!'},
+{w:'Thank you',t:'Rahmat',p:'/θæŋk juː/',c:'Suzish',e:'Thank you very much!'},
+{w:'Please',t:'Iltimos',p:'/pliːz/',c:'Suzish',e:'Please sit down.'},
+{w:'Water',t:'Suv',p:'/ˈwɔːtər/',c:'Oziq-ovqat',e:'Can I have some water?'},
+{w:'Book',t:'Kitob',p:'/bʊk/',c:'Buyumlar',e:'I am reading a book.'},
+{w:'House',t:'Uy',p:'/haʊs/',c:'Joylar',e:'This is my house.'},
+{w:'Friend',t:"Do'st",p:'/frend/',c:'Odamlar',e:'She is my best friend.'},
+{w:'Love',t:'Sevgi',p:'/lʌv/',c:"His-tuyg'ular",e:'I love my family.'},
+{w:'Time',t:'Vaqt',p:'/taɪm/',c:'Abstrakt',e:'What time is it?'},
+{w:'School',t:'Maktab',p:'/skuːl/',c:'Joylar',e:'I go to school every day.'},
+{w:'Food',t:'Ovqat',p:'/fuːd/',c:'Oziq-ovqat',e:'The food is delicious.'},
+{w:'Beautiful',t:'Chiroyli',p:'/ˈbjuːtɪfəl/',c:'Sifatlar',e:'What a beautiful day!'},
+{w:'Work',t:'Ish',p:'/wɜːrk/',c:'Faoliyat',e:'I work from home.'},
+{w:'Family',t:'Oila',p:'/ˈfæməli/',c:'Odamlar',e:'My family is big.'},
+{w:'City',t:'Shahar',p:'/ˈsɪti/',c:'Joylar',e:'I live in a big city.'},
+{w:'Music',t:"Musiqa",p:'/ˈmjuːzɪk/',c:"San'at",e:'I like listening to music.'},
+{w:'Happy',t:'Baxtli',p:'/ˈhæpi/',c:"His-tuyg'ular",e:'I am very happy today.'},
+{w:'Night',t:'Kechasi',p:'/naɪt/',c:'Vaqt',e:'Good night, sleep well.'},
+{w:'Sun',t:'Quyosh',p:'/sʌn/',c:'Tabiat',e:'The sun is shining.'}
+],grammar:[
+{title:"To be fe'li",desc:"am/is/le — bo'lish fe'li",rule:"I am, You are, He/She/It is, We are, They are. So'roq: Am I? Are you? Is he? Inkor: I am not, aren't, isn't.",ex:[
+{q:'I ___ a student.',o:['am','is','are','be'],a:0},
+{q:'They ___ from Uzbekistan.',o:['am','is','are','was'],a:2},
+{q:'She ___ my sister.',o:['am','is','are','were'],a:1},
+{q:'___ you tired?',o:['Am','Is','Are','Do'],a:2},
+{q:'He ___ not at home.',o:['am','is','are','do'],a:1}
+]},
+{title:'Simple Present',desc:'Oddiy hozirgi zamon',rule:"I/You/We/They + verb. He/She/It + verb+s/es. Inkor: don't/doesn't + verb.",ex:[
+{q:'She ___ to school every day.',o:['go','goes','going','gone'],a:1},
+{q:'I ___ coffee in the morning.',o:['drinks','drink','drinking','drank'],a:1},
+{q:'They ___ football on Sundays.',o:['plays','play','playing','played'],a:1},
+{q:'He ___ not like fish.',o:['do','does','is','has'],a:1},
+{q:'___ you speak English?',o:['Do','Does','Is','Are'],a:0}
+]},
+{title:'Articles a/an/the',desc:"Artikllar: noaniq va aniq",rule:"a — undosh oldidan (a book), an — unli oldidan (an apple). the — aniq narsa uchun (the sun). Umumiy nomlarda artikl yo'q.",ex:[
+{q:'I have ___ apple.',o:['a','an','the','—'],a:1},
+{q:'___ sun rises in the east.',o:['A','An','The','—'],a:2},
+{q:'She is ___ doctor.',o:['a','an','the','—'],a:0},
+{q:'I like ___ music.',o:['a','an','the','—'],a:3},
+{q:'This is ___ best movie.',o:['a','an','the','—'],a:2}
+]},
+{title:'Past Simple',desc:"O'tgan zamon",rule:"Verb+ed (played, worked). Noyob: went, saw, ate. Inkor: didn't+verb. So'roq: Did you+verb?",ex:[
+{q:'I ___ to the park yesterday.',o:['go','goes','went','gone'],a:2},
+{q:'She ___ a book last night.',o:['read','reads','reading','readed'],a:0},
+{q:'They ___ not come.',o:['do','did','does','was'],a:1},
+{q:'___ you see the movie?',o:['Do','Did','Does','Was'],a:1},
+{q:'He ___ dinner at 7 PM.',o:['eat','eats','ate','eating'],a:2}
+]}
+],culture:[
+{title:'Britaniya choy madaniyati',text:"Angliyaliklar kunda 100 milliondan ortiq choy ichishadi. Afternoon tea — 1840-yillarda boshlangan an'ana. Choy sut bilan ichiladi.",img:'brittea',tag:"An'ana"},
+{title:'Shakespeare',text:'William Shakespeare 1700 dan ortiq soz yaratdi: assassination, eyebrow, lonely kabi sozlar uning ixtirosi.',img:'shakespeare',tag:'Tarix'},
+{title:'Fish and Chips',text:"Fish and Chips — Buyuk Britaniyaning milliy taomi. 1860-yillardan beri tayyorlanadi. Hozirda 10 000 dan ortiq do'koni bor.",img:'fishchips',tag:'Ovqat'},
+{title:'London metro',text:'London metro — dunyodagi eng qadimgi metro (1863). "Mind the gap" — dunyodagi eng mashhur ogohlantirish.',img:'londonmetro',tag:'Transport'},
+{title:'Oksford va Cambridge',text:"Oksford va Cambridge — dunyodagi eng qadimgi universitetlar (12-asr). 120 dan ortiq Nobel mukofoti sovrindorlari.",img:'oxcam',tag:"Ta'lim"},
+{title:'Ingliz tili faktlari',text:"Ingliz tilida har 98 daqiqada yangi soz paydo boladi. Hozirda ~1 million soz bor. Dunyoda eng ko'p o'rganiladigan til.",img:'engfacts',tag:'Fakt'}
+]},
+de:{name:'Nemis tili',color:'#e64590',words:[
+{w:'Hallo',t:'Salom',p:'/ˈhaloː/',c:'Salomlashish',e:'Hallo, wie geht es dir?'},
+{w:'Auf Wiedersehen',t:'Xayr',p:'/aʊ̯f ˈviːdɐˌzeːən/',c:'Salomlashish',e:'Auf Wiedersehen, bis morgen!'},
+{w:'Danke',t:'Rahmat',p:'/ˈdaŋkə/',c:'Suzish',e:'Danke schon!'},
+{w:'Bitte',t:'Iltimos',p:'/ˈbɪtə/',c:'Suzish',e:'Bitte setzen Sie sich.'},
+{w:'Wasser',t:'Suv',p:'/ˈvasɐ/',c:'Oziq-ovqat',e:'Ich mochte Wasser.'},
+{w:'Buch',t:'Kitob',p:'/buːx/',c:'Buyumlar',e:'Ich lese ein Buch.'},
+{w:'Haus',t:'Uy',p:'/haʊ̯s/',c:'Joylar',e:'Das ist mein Haus.'},
+{w:'Freund',t:"Do'st",p:'/fʁɔɪ̯nt/',c:'Odamlar',e:'Er ist mein bester Freund.'},
+{w:'Liebe',t:'Sevgi',p:'/ˈliːbə/',c:"His-tuyg'ular",e:'Liebe ist schon.'},
+{w:'Zeit',t:'Vaqt',p:'/tsaɪ̯t/',c:'Abstrakt',e:'Wie spät ist es?'},
+{w:'Schule',t:'Maktab',p:'/ˈʃuːlə/',c:'Joylar',e:'Ich gehe zur Schule.'},
+{w:'Essen',t:'Ovqat',p:'/ˈɛsn̩/',c:'Oziq-ovqat',e:'Das Essen ist lecker.'},
+{w:'Schon',t:'Chiroyli',p:'/ʃøːn/',c:'Sifatlar',e:'Das Wetter ist schon.'},
+{w:'Arbeit',t:'Ish',p:'/ˈaʁbaɪ̯t/',c:'Faoliyat',e:'Die Arbeit ist schwer.'},
+{w:'Familie',t:'Oila',p:'/faˈmiːliə/',c:'Odamlar',e:'Meine Familie ist gross.'},
+{w:'Stadt',t:'Shahar',p:'/ʃtat/',c:'Joylar',e:'Berlin ist eine grosse Stadt.'},
+{w:'Musik',t:"Musiqa",p:'/muˈziːk/',c:"San'at",e:'Ich hore gerne Musik.'},
+{w:'Glucklich',t:'Baxtli',p:'/ˈɡlʏklɪç/',c:"His-tuyg'ular",e:'Ich bin glucklich.'},
+{w:'Nacht',t:'Kechasi',p:'/naxt/',c:'Vaqt',e:'Gute Nacht!'},
+{w:'Sonne',t:'Quyosh',p:'/ˈzɔnə/',c:'Tabiat',e:'Die Sonne scheint.'}
+],grammar:[
+{title:'Artikllar der/die/das',desc:'3 ta jins: erkak, ayol, orta',rule:'der — erkak (der Mann, der Tisch), die — ayol (die Frau, die Tur), das — orta (das Kind, das Buch). Koplik: die.',ex:[
+{q:'___ Mann ist gross.',o:['Der','Die','Das','Den'],a:0},
+{q:'___ Frau arbeitet hier.',o:['Der','Die','Das','Dem'],a:1},
+{q:'___ Kind spielt.',o:['Der','Die','Das','Den'],a:2},
+{q:'___ Bucher sind neu.',o:['Der','Die','Das','Den'],a:1},
+{q:'___ Haus ist alt.',o:['Der','Die','Das','Den'],a:2}
+]},
+{title:"sein fe'li",desc:"bo'lish ma'nosida",rule:'ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind.',ex:[
+{q:'Ich ___ mude.',o:['bin','bist','ist','sind'],a:0},
+{q:'Du ___ mein Freund.',o:['bin','bist','ist','sind'],a:1},
+{q:'Er ___ Arzt.',o:['bin','bist','ist','sind'],a:2},
+{q:'Wir ___ Studenten.',o:['bin','bist','ist','sind'],a:3},
+{q:'___ Sie aus Deutschland?',o:['Bin','Bist','Ist','Sind'],a:3}
+]},
+{title:'Akkusativ',desc:"Tugallangan ob'yekt holati",rule:"Faqat erkak jins ozgaradi: der->den, ein->einen. die, das ozgarmaydi.",ex:[
+{q:'Ich sehe ___ Mann.',o:['der','den','dem','des'],a:1},
+{q:'Sie kauft ___ Buch.',o:['ein','einen','einem','eines'],a:0},
+{q:'Er liebt ___ Frau.',o:['der','den','die','dem'],a:2},
+{q:'Wir essen ___ Apfel.',o:['ein','einen','einem','einer'],a:1},
+{q:'Ich trinke ___ Wasser.',o:['der','den','das','dem'],a:2}
+]}
+],culture:[
+{title:'Nemis pivosi',text:'Germaniyada 1500+ pivo turi bor. Reinheitsgebot — 1516-yildan beri pivo faqat suv, xamir va xmel bilan tayyorlanadi.',img:'germanbeer',tag:"An'ana"},
+{title:'Oktoberfest',text:"Dunyodagi eng yirik festival. Har yili 6 million kishi tashrif buyuradi. 1810-yildan beri o'tkaziladi.",img:'oktoberfest',tag:'Festival'},
+{title:'Nemis avtomobillari',text:'BMW, Mercedes, Audi, Porsche — nemis brendlari. Germaniya avtomobil ixtirosining vatani.',img:'germancars',tag:'Texnologiya'},
+{title:"Qal'alar",text:"Germaniyada 25000+ qal'a bor. Neuschwanstein — dunyodagi eng mashhur qal'a, Disney uyini ilhomlantirgan.",img:'castles',tag:'Arxitektura'},
+{title:"Nemis ta'limi",text:"Nemis universitetlari bepul (davlat tomonidan moliyalashtiriladi). Xalqaro talabalar uchun juda mashhur.",img:'germanedu',tag:"Ta'lim"}
+]},
+ru:{name:'Rus tili',color:'#7c8aff',words:[
+{w:'Привет',t:'Salom',p:'/prʲɪˈvʲet/',c:'Salomlashish',e:'Привет, как дела?'},
+{w:'До свидания',t:'Xayr',p:'/dɐ svʲɪˈdanʲɪjə/',c:'Salomlashish',e:'До свидания, до завтра!'},
+{w:'Спасибо',t:'Rahmat',p:'/spɐˈsʲibə/',c:'Suzish',e:'Спасибо большое!'},
+{w:'Пожалуйста',t:'Iltimos',p:'/pɐˈʂalʊjstə/',c:'Suzish',e:'Пожалуйста, садитесь.'},
+{w:'Вода',t:'Suv',p:'/vɐˈda/',c:'Oziq-ovqat',e:'Можно воды?'},
+{w:'Книга',t:'Kitob',p:'/ˈknʲiɡə/',c:'Buyumlar',e:'Я читаю книгу.'},
+{w:'Дом',t:'Uy',p:'/dom/',c:'Joylar',e:'Это мой дом.'},
+{w:'Друг',t:"Do'st",p:'/druk/',c:'Odamlar',e:'Он мой лучший друг.'},
+{w:'Любовь',t:'Sevgi',p:'/ˈlʲʊbofʲ/',c:"His-tuyg'ular",e:'Любовь прекрасна.'},
+{w:'Время',t:'Vaqt',p:'/ˈvrʲemʲə/',c:'Abstrakt',e:'Который час?'},
+{w:'Школа',t:'Maktab',p:'/ˈʃkolə/',c:'Joylar',e:'Я хожу в школу.'},
+{w:'Еда',t:'Ovqat',p:'/ˈjɪdə/',c:'Oziq-ovqat',e:'Еда очень вкусная.'},
+{w:'Красивый',t:'Chiroyli',p:'/krɐˈsʲivɨj/',c:'Sifatlar',e:'Какой красивый день!'},
+{w:'Работа',t:'Ish',p:'/ˈrɐbotə/',c:'Faoliyat',e:'Работа интересная.'},
+{w:'Семья',t:'Oila',p:'/ˈsʲɪmʲjə/',c:'Odamlar',e:'Моя семья большая.'},
+{w:'Город',t:'Shahar',p:'/ˈɡorət/',c:'Joylar',e:'Москва — большой город.'},
+{w:'Музыка',t:"Musiqa",p:'/ˈmuzɨkə/',c:"San'at",e:'Я люблю музыку.'},
+{w:'Счастливый',t:'Baxtli',p:'/ɕɐˈɕtlʲivɨj/',c:"His-tuyg'ular",e:'Я очень счастлив.'},
+{w:'Ночь',t:'Kechasi',p:'/notɕ/',c:'Vaqt',e:'Спокойной ночи!'},
+{w:'Солнце',t:'Quyosh',p:'/ˈsolntɕə/',c:'Tabiat',e:'Солнце светит.'}
+],grammar:[
+{title:"Otlar jinslari",desc:"3 ta jins: erkak, ayol, o'rta",rule:"Erkak: undosh oxiri (стол, дом). Ayol: -а/-я (книга, вода). O'rta: -о/-е (окно, поле). -ь: ayol (ночь) yoki erkak (день).",ex:[
+{q:'Стол — erkak jins.',o:['Ha',"Yo'q"],a:0},
+{q:'Книга — ayol jins.',o:['Ha',"Yo'q"],a:0},
+{q:"Окно — o'rta jins.",o:['Ha',"Yo'q"],a:0},
+{q:'День — ayol jins.',o:['Ha',"Yo'q"],a:1},
+{q:'Ночь — erkak jins.',o:['Ha',"Yo'q"],a:1}
+]},
+{title:"Fe'l o'tishliligi",desc:"O'tishli va o'tishsiz",rule:"O'tishli: ob'yekt oladi (читать книгу, видеть друга). O'tishsiz: olmaydi (спать, идти). -ся ko'pincha o'tishsiz qiladi.",ex:[
+{q:"Читать — o'tishli.",o:['Ha',"Yo'q"],a:0},
+{q:"Спать — o'tishli.",o:['Ha',"Yo'q"],a:1},
+{q:"Видеть — o'tishsiz.",o:['Ha',"Yo'q"],a:1},
+{q:"Учиться — o'tishsiz.",o:['Ha',"Yo'q"],a:0},
+{q:"Есть — o'tishli.",o:['Ha',"Yo'q"],a:0}
+]},
+{title:'Kelishiklar (6 ta)',desc:"6 ta kelishik bor",rule:"Nominativ (kim?), Genitiv (kimga yo'q?), Dativ (kimga?), Akkusativ (kimga/qanday?), Instrumental (kim bilan?), Prepozitiv (haqida).",ex:[
+{q:"Nominativ so'roq so'zi — kim?",o:['Ha',"Yo'q"],a:0},
+{q:"Genitiv so'roq so'zi — kimga?",o:['Ha',"Yo'q"],a:1},
+{q:"Dativ so'roq so'zi — kimga?",o:['Ha',"Yo'q"],a:0},
+{q:"Akkusativ so'roq so'zi — kim bilan?",o:['Ha',"Yo'q"],a:1},
+{q:"Instrumental so'roq so'zi — kim bilan?",o:['Ha',"Yo'q"],a:0}
+]}
+],culture:[
+{title:'Ballet sanati',text:"Ballet — Rusiyaning eng mashhur san'at turi. Bolshoy teatri 1776-yildan beri faoliyat yuritadi.",img:'rusballet',tag:"San'at"},
+{title:'Matryoshka',text:"Rus qo'g'irchoqlari. 1890-yilda ixtiro qilingan. Dunyodagi eng katta matryoshka 50 ta qismdan iborat.",img:'matryoshka',tag:"An'ana"},
+{title:'Rus oshxonasi',text:'Borsh, pelmeni, blin — rus taomlari. Borsh 30+ xil tayyorlanadi.',img:'russianfood',tag:'Ovqat'},
+{title:'Kosmik yutuqlar',text:'Yuri Gagarin — kosmosga uchgan birinchi inson (1961). Rossiya hali ham kosmik dasturlarda yetakchi.',img:'russpace',tag:'Fan'},
+{title:'Rus adabiyoti',text:"Tolstoy, Dostoevskiy, Pushkin — jahon adabiyotining eng buyuk yozuvchilari. War and Peace — eng uzun romanlardan biri.",img:'ruslit',tag:'Adabiyot'}
+]},
+tr:{name:'Turk tili',color:'#e64a19',words:[
+{w:'Merhaba',t:'Salom',p:'/meɾˈhaba/',c:'Salomlashish',e:'Merhaba, nasilsin?'},
+{w:'Hoscakal',t:'Xayr',p:'/hoʃˈtʃa kal/',c:'Salomlashish',e:'Hoscakal, yarin gorusrüz!'},
+{w:'Tesekkurler',t:'Rahmat',p:'/teʃeˈkøɾleɾ/',c:'Suzish',e:'Tesekkür ederim!'},
+{w:'Lutfen',t:'Iltimos',p:'/ˈlytfen/',c:'Suzish',e:'Lutfen oturun.'},
+{w:'Su',t:'Suv',p:'/su/',c:'Oziq-ovqat',e:'Bir bardak su istiyorum.'},
+{w:'Kitap',t:'Kitob',p:'/kiˈtap/',c:'Buyumlar',e:'Bir kitap okuyorum.'},
+{w:'Ev',t:'Uy',p:'/ev/',c:'Joylar',e:'Bu benim evim.'},
+{w:'Arkadas',t:"Do'st",p:'/aɾˈkadaʃ/',c:'Odamlar',e:'O benim en iyi arkadasim.'},
+{w:'Sevgi',t:'Sevgi',p:'/sevˈɡi/',c:"His-tuyg'ular",e:'Sevgi guzeldir.'},
+{w:'Zaman',t:'Vaqt',p:'/zaˈman/',c:'Abstrakt',e:'Saat kac?'},
+{w:'Okul',t:'Maktab',p:'/oˈkul/',c:'Joylar',e:'Okula gidiyorum.'},
+{w:'Yemek',t:'Ovqat',p:'/jeˈmek/',c:'Oziq-ovqat',e:'Yemek cok lezzetli.'},
+{w:'Guzel',t:'Chiroyli',p:'/ˈɡyzel/',c:'Sifatlar',e:'Ne guzel bir gun!'},
+{w:'Is',t:'Ish',p:'/ɪʃ/',c:'Faoliyat',e:'Isim cok yogun.'},
+{w:'Aile',t:'Oila',p:'/aˈile/',c:'Odamlar',e:'Ailem buyuk.'},
+{w:'Sehir',t:'Shahar',p:'/ʃeˈhiɾ/',c:'Joylar',e:'Istanbul buyuk bir sehir.'},
+{w:'Muzik',t:"Musiqa",p:'/myˈzik/',c:"San'at",e:'Muzik dinlemeyi severim.'},
+{w:'Mutlu',t:'Baxtli',p:'/mutˈlu/',c:"His-tuyg'ular",e:'Cok mutluyum.'},
+{w:'Gece',t:'Kechasi',p:'/ˈɡedʒe/',c:'Vaqt',e:'Iyi geceler!'},
+{w:'Gunes',t:'Quyosh',p:'/ˈɡyneʃ/',c:'Tabiat',e:'Gunes parliyor.'}
+],grammar:[
+{title:"Shaxs qo'shimchalari",desc:"Fe'lga shaxs qo'shimchalari",rule:"Ben -um, Sen -sun, O -bos, Biz -iz, Siz -siniz, Onlar -lar/-ler.",ex:[
+{q:'Ben git-___',o:['um','sun','bos','iz'],a:0},
+{q:'Sen gel-___',o:['um','sin','bos','iz'],a:1},
+{q:'O oku-___',o:['ur','sun','bos','uz'],a:2},
+{q:'Biz yap-___',o:['um','sin','bos','iz'],a:3},
+{q:'Onlar calis-___',o:['ir','sin','bos','iz'],a:0}
+]},
+{title:"Kelishik qo'shimchalari",desc:'6 ta kelishik',rule:"Nominativ: -bos, Genitiv: -(n)in, Dativ: -(y)e, Akkusativ: -(y)i, Lokativ: -de, Ablativ: -den.",ex:[
+{q:"\"uyga\" — qaysi kelishik?",o:['Genitiv','Dativ','Lokativ','Ablativ'],a:1},
+{q:"\"uyda\" — qaysi kelishik?",o:['Genitiv','Dativ','Lokativ','Akkusativ'],a:2},
+{q:"\"uyning\" — qaysi kelishik?",o:['Genitiv','Dativ','Akkusativ','Ablativ'],a:0},
+{q:"\"uydan\" — qaysi kelishik?",o:['Genitiv','Lokativ','Akkusativ','Ablativ'],a:3},
+{q:"\"uyni\" — qaysi kelishik?",o:['Genitiv','Dativ','Akkusativ','Lokativ'],a:2}
+]},
+{title:"So'z tartibi",desc:"OT + FE'L + YONALTUVCHI",rule:"Fe'l har doim oxirida. \"Ben kitap okuyorum\". \"Yarin okula gidecegim\".",ex:[
+{q:"\"Men suv ichaman\" — tog'ri tartib?",o:['Ben su iciyorum','Su ben iciyorum','Iciyorum ben su','Su iciyorum ben'],a:0},
+{q:"Fe'l turk tilida qayerda?",o:['Boshida','Oxirida',"O'rtada",'Istalgan joyda'],a:1},
+{q:"\"O kitap okuyor\" — nima?",o:['U kitob oqiymoqda','Kitob u oqiymoqda','Oqiymoqda u kitob','Kitob oqiymoqda'],a:0}
+]}
+],culture:[
+{title:'Choy madaniyati',text:"Turklar kunda 3-4 marta choy ichishadi. Tulpan shaklidagi stakonda ichiladi. Qora choy eng mashhuri.",img:'turktea',tag:"An'ana"},
+{title:'Istanbul',text:"Istanbul — Yevropa va Osiyo qit'alarida joylashgan yagona shahar. 15 million aholi.",img:'istanbul',tag:'Geografiya'},
+{title:'Turk taomlari',text:'Kebab, baklava, doner — butun dunyoga tarqalgan. Baklava — 400 yillik retsept.',img:'turkishfood',tag:'Ovqat'},
+{title:'Kapadokiya',text:"Sharqiy g'aroyib manzaralar. Balon sayohati dunyodagi eng mashhur.",img:'cappadocia',tag:'Turizm'},
+{title:'Turk seriallari',text:"150+ mamlakatda ko'rsatiladi. Dirilis Ertugrul — eng mashhuri.",img:'turkishseries',tag:'Madaniyat'}
+]}
+};
+
+/* ===== HOLAT ===== */
+var lang='en', pts=parseInt(localStorage.getItem('lm_pts')||'0');
+var prof=JSON.parse(localStorage.getItem('lm_prof')||'null');
+if(!prof) prof={name:"O'quvchi",date:new Date().toLocaleDateString('uz'),wl:0,qt:0,pq:0};
+var grScored={};
+
+/* ===== YORDAMCHI ===== */
+function E(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function shuf(a){var b=a.slice(),i=b.length;while(i>0){var j=Math.floor(Math.random()*i);var t=b[i-1];b[i-1]=b[j];b[j]=t;i--;}return b}
+function say(text,l){if(!window.speechSynthesis)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);var m={en:'en-US',de:'de-DE',ru:'ru-RU',tr:'tr-TR'};u.lang=m[l]||'en-US';u.rate=0.82;window.speechSynthesis.speak(u)}
+function toast(msg,type){type=type||'ok';var c=document.getElementById('toastBox');var t=document.createElement('div');t.className='toast '+type;var ic={ok:'fa-check-circle',err:'fa-times-circle',info:'fa-info-circle'};t.innerHTML='<i class="fas '+(ic[type]||ic.info)+'"></i> '+msg;c.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},2500)}
+function addPts(n){pts+=n;localStorage.setItem('lm_pts',String(pts));document.getElementById('coinDisp').textContent=pts;toast('+'+n+' ball','ok')}
+function saveProf(){localStorage.setItem('lm_prof',JSON.stringify(prof))}
+
+function showModal(title,body,btnLabel,btnAct){
+    var h='<h2>'+title+'</h2>'+body;
+    h+='<div class="modal-actions">';
+    if(btnLabel) h+='<button class="btn btn-mint" onclick="'+btnAct+'">'+btnLabel+'</button>';
+    h+='<button class="btn btn-ghost" onclick="hideModal()">Yopish</button>';
+    h+='</div>';
+    document.getElementById('modalBox').innerHTML=h;
+    document.getElementById('modalOverlay').classList.add('open');
+}
+function hideModal(){document.getElementById('modalOverlay').classList.remove('open')}
+
+/* ===== NAVIGATSIYA ===== */
+var pageMap=['home','flash','pron','gram','vocab','quiz','culture','prof'];
+function go(id){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+    var el=document.getElementById('p-'+id);
+    if(el)el.classList.add('active');
+    document.querySelectorAll('#navMenu a').forEach(function(a){a.classList.remove('active')});
+    var idx=pageMap.indexOf(id);
+    var links=document.querySelectorAll('#navMenu a');
+    if(idx>=0&&links[idx])links[idx].classList.add('active');
+    document.getElementById('navMenu').classList.remove('show');
+    var init={flash:initFC,pron:initPR,gram:initGR,vocab:initVOC,quiz:initQZ,culture:initCUL,prof:initPRF};
+    if(init[id])init[id]();
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setLang(l){
+    lang=l;
+    document.querySelectorAll('.lang-btn').forEach(function(b){b.classList.remove('on')});
+    var btn=document.querySelector('.lang-btn[data-l="'+l+'"]');
+    if(btn)btn.classList.add('on');
+    toast(D[l].name+' tanlandi','info');
+    var ap=document.querySelector('.page.active');
+    if(ap){var id=ap.id.replace('p-','');go(id);}
+}
+
+/* ===== HOME ===== */
+(function(){
+    var cards=[
+        {id:'flash',icon:'fa-clone',color:'var(--mint)',bg:'rgba(0,221,179,.1)',title:'Kartochkalar',desc:'Flip kartochkalar bilan so\'zlarni tez o\'rganing',tag:'Mashq',img:'flashcard1'},
+        {id:'pron',icon:'fa-microphone',color:'var(--pink)',bg:'rgba(230,69,144,.1)',title:'Talaffuz',desc:'Mikrofon orqali talaffuzingizni tekshiring',tag:'AI',img:'pronun1'},
+        {id:'quiz',icon:'fa-bolt',color:'var(--gold)',bg:'rgba(245,183,49,.1)',title:'Quiz',desc:'Bilimingizni test orqali tekshiring',tag:'Test',img:'quizgame1'},
+        {id:'culture',icon:'fa-globe-americas',color:'var(--purple)',bg:'rgba(124,138,255,.1)',title:'Madaniyat',desc:'Til ortidagi madaniyat va qiziqarli faktlar',tag:'Madaniyat',img:'culture1'}
+    ];
+    var h='';
+    for(var i=0;i<cards.length;i++){
+        var c=cards[i];
+        h+='<div class="card home-card" onclick="go(\''+c.id+'\')">';
+        h+='<img src="https://picsum.photos/seed/'+c.img+'/500/250.jpg" alt="'+E(c.title)+'">';
+        h+='<div class="info"><h3><i class="fas '+c.icon+'" style="color:'+c.color+'"></i> '+c.title+'</h3>';
+        h+='<p>'+c.desc+'</p>';
+        h+='<span class="tag" style="background:'+c.bg+';color:'+c.color+'">'+c.tag+'</span></div></div>';
+    }
+    document.getElementById('homeGrid').innerHTML=h;
+})();
+
+/* ===== FLASHCARDS ===== */
+var fcW=[],fcI=0,fcR=[];
+function initFC(){fcW=shuf(D[lang].words).slice(0,10);fcI=0;fcR=[];drawFC()}
+function drawFC(){
+    var a=document.getElementById('fcArea');
+    if(fcI>=fcW.length){
+        var ok=0;for(var i=0;i<fcR.length;i++)if(fcR[i])ok++;
+        var pct=Math.round(ok/fcW.length*100);
+        var sc=pct>=90?5:pct>=70?4:pct>=50?3:pct>=30?2:1;
+        var st='';for(var s=0;s<5;s++)st+=s<sc?'<i class="fas fa-star" style="color:var(--gold)"></i>':'<i class="far fa-star" style="color:var(--border)"></i>';
+        a.innerHTML='<div class="fc-result"><div class="stars">'+st+'</div><div class="big">'+ok+'/'+fcW.length+'</div><div class="sub">'+pct+'% tog\'ri</div><button class="btn btn-mint" onclick="initFC()"><i class="fas fa-redo"></i> Qayta boshlash</button></div>';
+        if(pct>=70){addPts(ok*10);prof.wl+=ok;saveProf();}
+        return;
+    }
+    var w=fcW[fcI];
+    var dots='';for(var d=0;d<fcW.length;d++){
+        if(d<fcI)dots+='<div class="fc-dot '+(fcR[d]?'ok':'fail')+'"></div>';
+        else if(d===fcI)dots+='<div class="fc-dot current"></div>';
+        else dots+='<div class="fc-dot"></div>';
+    }
+    a.innerHTML='<div class="fc-dots">'+dots+'</div>'+
+    '<div class="fc-flip" onclick="document.getElementById(\'fcInner\').classList.toggle(\'flipped\')">'+
+    '<div class="fc-inner" id="fcInner">'+
+    '<div class="fc-face fc-front"><div class="fc-word">'+E(w.w)+'</div><div class="fc-phon">'+E(w.p)+'</div><div class="fc-hint"><i class="fas fa-hand-pointer"></i> Bosib og\'irish</div></div>'+
+    '<div class="fc-face fc-back"><div class="fc-word" style="font-size:1.7rem">'+E(w.t)+'</div><div class="fc-trans">'+E(w.w)+' — '+E(w.t)+'</div><div class="fc-ex">'+E(w.e)+'</div></div>'+
+    '</div></div>'+
+    '<div class="fc-actions">'+
+    '<button class="icon-btn red" onclick="fcAns(false)" title="Bilmadim"><i class="fas fa-times"></i></button>'+
+    '<button class="icon-btn" onclick="say(\''+E(w.w).replace(/&#39;/g,"\\'")+'\',\''+lang+'\')" title="O\'qish"><i class="fas fa-volume-up"></i></button>'+
+    '<button class="icon-btn" onclick="fcAns(true)" title="Bilaman"><i class="fas fa-check"></i></button>'+
+    '</div>';
+}
+function fcAns(ok){fcR.push(ok);toast(ok?'Tog\'ri!':'Xato, davom eting',ok?'ok':'err');fcI++;drawFC();}
+
+/* ===== TALAFFUZ ===== */
+var prW=[],prI=0,prOK=0,prRec=false,prSR=null;
+function initPR(){prW=shuf(D[lang].words).slice(0,8);prI=0;prOK=0;prRec=false;if(prSR)try{prSR.abort();}catch(e){}drawPR();}
+function drawPR(){
+    var a=document.getElementById('prArea');
+    if(prI>=prW.length){
+        var pct=Math.round(prOK/prW.length*100);
+        a.innerHTML='<div class="fc-result"><div class="big" style="color:var(--mint)">'+prOK+'/'+prW.length+'</div><div class="sub">Talaffuz natijasi: '+pct+'%</div><button class="btn btn-mint" onclick="initPR()"><i class="fas fa-redo"></i> Qayta</button></div>';
+        if(pct>=60)addPts(prOK*15);return;
+    }
+    var w=prW[prI];
+    var sw=E(w.w).replace(/&#39;/g,"\\'");
+    a.innerHTML='<div class="pr-counter"><div class="n">'+(prI+1)+'/'+prW.length+'</div><div class="lab">So\'zlar</div></div>'+
+    '<div class="card pr-card"><div class="pr-word">'+E(w.w)+'</div><div class="pr-phon">'+E(w.p)+'</div><div class="pr-hint">Bu so\'zni ovozli ayting</div>'+
+    '<div class="pr-btns">'+
+    '<button class="btn btn-ghost" onclick="say(\''+sw+'\',\''+lang+'\')"><i class="fas fa-volume-up"></i> Tinglash</button>'+
+    '<button class="btn btn-pink" id="micBtn" onclick="prRec2()"><i class="fas fa-microphone"></i> Yozib olish</button>'+
+    '</div><div id="prMsg"></div></div>'+
+    '<div style="text-align:center"><button class="btn btn-mint" onclick="prNext()" style="margin-top:10px"><i class="fas fa-forward"></i> Keyingi</button></div>';
+}
+function prRec2(){
+    var btn=document.getElementById('micBtn');if(!btn)return;
+    var msg=document.getElementById('prMsg');if(!msg)return;
+    var w=prW[prI];if(!w)return;
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){msg.innerHTML='<div class="pr-msg bad"><i class="fas fa-exclamation-triangle"></i> Brauzer nutqni tanimaydi. Chrome ishlatib koring.</div>';return;}
+    if(prRec){if(prSR)try{prSR.stop();}catch(e){}prRec=false;btn.classList.remove('recording');btn.innerHTML='<i class="fas fa-microphone"></i> Yozib olish';return;}
+    prRec=true;btn.classList.add('recording');btn.innerHTML='<i class="fas fa-stop"></i> To\'xtatish';
+    msg.innerHTML='<div class="pr-msg ok"><i class="fas fa-spinner fa-spin"></i> Tinglayapman...</div>';
+    prSR=new SR();var lm={en:'en-US',de:'de-DE',ru:'ru-RU',tr:'tr-TR'};prSR.lang=lm[lang]||'en-US';prSR.interimResults=false;prSR.maxAlternatives=3;
+    var exp=w.w.toLowerCase();
+    prSR.onresult=function(e){
+        prRec=false;btn.classList.remove('recording');btn.innerHTML='<i class="fas fa-microphone"></i> Yozib olish';
+        var said=e.results[0][0].transcript.toLowerCase().trim();
+        var sim=levSim(said,exp);
+        if(sim>=0.8){prOK++;msg.innerHTML='<div class="pr-msg good"><i class="fas fa-check-circle"></i> Alo! Siz: "'+E(said)+'"</div>';}
+        else if(sim>=0.5){msg.innerHTML='<div class="pr-msg ok"><i class="fas fa-exclamation-circle"></i> Yaxshi, lekin aniqlik kerak. Siz: "'+E(said)+'"</div>';}
+        else{msg.innerHTML='<div class="pr-msg bad"><i class="fas fa-times-circle"></i> Qayta urinib koring. Siz: "'+E(said)+'"</div>';}
+    };
+    prSR.onerror=function(){prRec=false;btn.classList.remove('recording');btn.innerHTML='<i class="fas fa-microphone"></i> Yozib olish';msg.innerHTML='<div class="pr-msg bad"><i class="fas fa-exclamation-triangle"></i> Tanib bo\'lmadi.</div>';};
+    prSR.onend=function(){prRec=false;btn.classList.remove('recording');btn.innerHTML='<i class="fas fa-microphone"></i> Yozib olish';};
+    try{prSR.start();}catch(e){prRec=false;btn.classList.remove('recording');btn.innerHTML='<i class="fas fa-microphone"></i> Yozib olish';msg.innerHTML='<div class="pr-msg bad"><i class="fas fa-exclamation-triangle"></i> Xatolik.</div>';}
+}
+function levSim(a,b){if(a===b)return 1;var la=a.length,lb=b.length;if(!la||!lb)return 0;var m=[];for(var i=0;i<=lb;i++){m[i]=[i];}for(var j=0;j<=la;j++){m[0][j]=j;}for(var i2=1;i2<=lb;i2++){for(var j2=1;j2<=la;j2++){var c=b[i2-1]===a[j2-1]?0:1;m[i2][j2]=Math.min(m[i2-1][j2]+1,m[i2][j2-1]+1,m[i2-1][j2-1]+c);}}return 1-m[lb][la]/Math.max(la,lb);}
+function prNext(){prI++;drawPR();}
+
+/* ===== GRAMMATIKA ===== */
+var grL=-1,grA=[];
+function initGR(){grL=-1;grA=[];drawGR();}
+function drawGR(){
+    var a=document.getElementById('grArea');var g=D[lang].grammar;
+    var h='<div class="gr-topics">';
+    for(var i=0;i<g.length;i++){
+        h+='<div class="card gr-topic '+(grL===i?'active':'')+'" onclick="grOpen('+i+')"><div class="num">Mavzu '+(i+1)+'</div><h3>'+E(g[i].title)+'</h3><p>'+E(g[i].desc)+'</p></div>';
+    }
+    h+='</div>';
+    if(grL>=0&&grL<g.length){
+        var les=g[grL];
+        h+='<div class="card gr-lesson '+(grL>=0?'active':'')+'">';
+        h+='<h2>'+E(les.title)+'</h2>';
+        h+='<div class="gr-rule"><i class="fas fa-lightbulb"></i>'+E(les.rule)+'</div>';
+        for(var ei=0;ei<les.ex.length;ei++){
+            var ex=les.ex[ei];
+            h+='<div class="gr-exercise"><p>'+(ei+1)+'. '+E(ex.q)+'</p><div class="gr-opts">';
+            for(var oi=0;oi<ex.o.length;oi++){
+                var dis=grA[ei]!==undefined?' disabled':'';
+                var cls='';
+                if(grA[ei]!==undefined){if(oi===ex.a)cls=' correct';else if(oi===grA[ei])cls=' wrong';}
+                h+='<button class="gr-opt'+cls+'"'+dis+' onclick="grAns('+ei+','+oi+')">'+E(ex.o[oi])+'</button>';
+            }
+            h+='</div></div>';
+        }
+        if(grA.length===les.ex.length){
+            var ok=0;for(var ci=0;ci<grA.length;ci++)if(grA[ci]===les.ex[ci].a)ok++;
+            var pct=Math.round(ok/les.ex.length*100);
+            h+='<div class="gr-score-box"><div class="n">'+ok+'/'+les.ex.length+'</div><div class="l">'+pct+'% tog\'ri</div></div>';
+            var k=lang+'_'+grL;if(pct>=80&&!grScored[k]){addPts(ok*12);grScored[k]=true;}
+        }
+        h+='</div>';
+    }
+    a.innerHTML=h;
+}
+function grOpen(i){grL=i;grA=[];drawGR();}
+function grAns(ei,oi){grA[ei]=oi;var les=D[lang].grammar[grL];if(oi===les.ex[ei].a)toast('Tog\'ri!','ok');else toast('Xato! Javob: '+les.ex[ei].o[les.ex[ei].a],'err');drawGR();}
+
+/* ===== LUG'AT ===== */
+var vocF='Hammasi';
+function initVOC(){vocF='Hammasi';drawVOC();}
+function drawVOC(){
+    var a=document.getElementById('vocArea');var words=D[lang].words;
+    var cs={};for(var i=0;i<words.length;i++)cs[words[i].c]=true;
+    var cats=['Hammasi'];for(var k in cs)cats.push(k);
+    var h='<div class="voc-header"><div><div class="lab">Jami so\'zlar</div><div class="count">'+words.length+'</div></div></div>';
+    h+='<div class="voc-filters">';
+    for(var c=0;c<cats.length;c++)h+='<button class="voc-filter '+(vocF===cats[c]?'on':'')+'" onclick="vocSetF(\''+E(cats[c])+'\')">'+E(cats[c])+'</button>';
+    h+='</div>';
+    h+='<div class="voc-search"><input type="text" placeholder="So\'z qidirish..." id="vocInp" oninput="drawVOCL()"></div>';
+    h+='<div class="voc-list" id="vocList"></div>';
+    a.innerHTML=h;drawVOCL();
+}
+function vocSetF(c){vocF=c;drawVOC();}
+function drawVOCL(){
+    var list=document.getElementById('vocList');if(!list)return;
+    var inp=document.getElementById('vocInp');var s=inp?inp.value.toLowerCase():'';
+    var words=D[lang].words;
+    if(vocF!=='Hammasi')words=words.filter(function(w){return w.c===vocF;});
+    if(s)words=words.filter(function(w){return w.w.toLowerCase().indexOf(s)>=0||w.t.toLowerCase().indexOf(s)>=0;});
+    if(!words.length){list.innerHTML='<div class="voc-empty"><i class="fas fa-search"></i>So\'z topilmadi</div>';return;}
+    var h='';for(var i=0;i<words.length;i++){
+        var w=words[i];
+        h+='<div class="card voc-row" onclick="vocDetail('+i+')"><div><div class="w">'+E(w.w)+'</div><div class="t">'+E(w.t)+'</div></div><div class="right"><span class="cat-tag">'+E(w.c)+'</span><button class="icon-btn" style="width:34px;height:34px;font-size:.8rem" onclick="event.stopPropagation();say(\''+E(w.w).replace(/&#39;/g,"\\'")+'\',\''+lang+'\')"><i class="fas fa-volume-up"></i></button></div></div>';
+    }
+    list.innerHTML=h;
+}
+function vocDetail(i){
+    var words=D[lang].words;if(!words[i])return;var w=words[i];
+    var b='<p><strong>Tarjima:</strong> '+E(w.t)+'</p><p><strong>Talaffuz:</strong> '+E(w.p)+'</p><p><strong>Kategoriya:</strong> '+E(w.c)+'</p><p><strong>Misol:</strong> '+E(w.e)+'</p>';
+    showModal(w.w,b,'Tinglash','say(\''+E(w.w).replace(/&#39;/g,"\\'")+'\',\''+lang+'\');hideModal()');
+}
+
+/* ===== QUIZ ===== */
+var qzT='',qzQ=[],qzI=0,qzP=0,qzTI=null,qzTL=0;
+function initQZ(){qzT='';qzQ=[];qzI=0;qzP=0;if(qzTI)clearInterval(qzTI);drawQZ();}
+function drawQZ(){
+    var a=document.getElementById('qzArea');
+    if(!qzT){
+        a.innerHTML='<div class="qz-game active"><div class="qz-start"><h2>Quizni boshlash</h2><p>'+E(D[lang].name)+' bo\'yicha bilimingizni tekshiring</p>'+
+        '<div class="qz-types">'+
+        '<button class="qz-type-btn" id="qt1" onclick="qzSel(\'translate\',this)"><div class="ico" style="background:rgba(0,221,179,.1);color:var(--mint)"><i class="fas fa-exchange-alt"></i></div>Tarjima qilish</button>'+
+        '<button class="qz-type-btn" id="qt2" onclick="qzSel(\'listen\',this)"><div class="ico" style="background:rgba(230,69,144,.1);color:var(--pink)"><i class="fas fa-headphones"></i></div>Tinglab topish</button>'+
+        '<button class="qz-type-btn" id="qt3" onclick="qzSel(\'fill\',this)"><div class="ico" style="background:rgba(245,183,49,.1);color:var(--gold)"><i class="fas fa-keyboard"></i></div>Bosh joylarni to\'ldirish</button>'+
+        '</div><button class="btn btn-mint" onclick="qzStart()" style="font-size:.9rem;padding:13px 40px"><i class="fas fa-play"></i> Boshlash</button></div></div>';
+    }else if(qzI<qzQ.length){drawQZQ();}
+    else{drawQZR();}
+}
+function qzSel(t,btn){qzT=t;document.querySelectorAll('.qz-type-btn').forEach(function(b){b.classList.remove('selected');});if(btn)btn.classList.add('selected');}
+function qzStart(){
+    if(!qzT){toast('Avval turini tanglang','err');return;}
+    var words=shuf(D[lang].words);qzQ=[];qzI=0;qzP=0;
+    if(qzT==='translate'){
+        var s1=words.slice(0,10);
+        for(var i=0;i<s1.length;i++){var w=s1[i];var wr=shuf(D[lang].words.filter(function(x){return x.w!==w.w;})).slice(0,3).map(function(x){return x.t;});var opts=shuf([w.t].concat(wr));qzQ.push({q:'"'+E(w.w)+'" tarjimasi nima?',opts:opts,ans:opts.indexOf(w.t),word:w.w});}
+    }else if(qzT==='listen'){
+        var s2=words.slice(0,8);
+        for(var i2=0;i2<s2.length;i2++){var w2=s2[i2];var wr2=shuf(D[lang].words.filter(function(x){return x.w!==w2.w;})).slice(0,3).map(function(x){return x.w;});var opts2=shuf([w2.w].concat(wr2));qzQ.push({q:'Tinglang va tog\'ri so\'zni toping',opts:opts2,ans:opts2.indexOf(w2.w),word:w2.w,listen:true});}
+    }else{
+        var s3=words.slice(0,8);
+        for(var i3=0;i3<s3.length;i3++){var w3=s3[i3];var blank=w3.e.replace(w3.w,'___');var wr3=shuf(D[lang].words.filter(function(x){return x.w!==w3.w;})).slice(0,3).map(function(x){return x.w;});var opts3=shuf([w3.w].concat(wr3));qzQ.push({q:blank,opts:opts3,ans:opts3.indexOf(w3.w),word:w3.w});}
+    }
+    drawQZ();
+}
+function drawQZQ(){
+    var a=document.getElementById('qzArea');var q=qzQ[qzI];qzTL=15;
+    var extra='';if(q.listen){var sw=E(q.word).replace(/&#39;/g,"\\'");extra='<button class="btn btn-ghost" onclick="say(\''+sw+'\',\''+lang+'\')" style="margin-bottom:12px"><i class="fas fa-volume-up"></i> Tinglash</button>';}
+    var oh='';for(var i=0;i<q.opts.length;i++)oh+='<button class="qz-opt" id="qo'+i+'" onclick="qzAns('+i+')">'+E(q.opts[i])+'</button>';
+    a.innerHTML='<div class="qz-game active"><div class="qz-header"><span class="prog">'+(qzI+1)+'/'+qzQ.length+'</span><span class="pts"><i class="fas fa-coins" style="color:var(--gold)"></i> '+qzP+'</span></div>'+
+    '<div class="qz-timer-bar"><div class="qz-timer-fill" id="qBar" style="width:100%"></div></div>'+
+    '<div class="card qz-question"><h3>'+E(q.q)+'</h3><div class="clue">'+extra+'</div></div>'+
+    '<div class="qz-options">'+oh+'</div></div>';
+    if(q.listen)setTimeout(function(){say(q.word,lang);},300);
+    if(qzTI)clearInterval(qzTI);
+    qzTI=setInterval(function(){qzTL-=0.1;var bar=document.getElementById('qBar');if(bar)bar.style.width=Math.max(0,qzTL/15*100)+'%';if(qzTL<=0){clearInterval(qzTI);qzAns(-1);}},100);
+}
+function qzAns(o){
+    if(qzTI)clearInterval(qzTI);var q=qzQ[qzI];
+    for(var i=0;i<q.opts.length;i++){var el=document.getElementById('qo'+i);if(!el)continue;el.disabled=true;if(i===q.ans)el.classList.add('correct');if(i===o&&o!==q.ans)el.classList.add('wrong');}
+    if(o===q.ans){var bonus=Math.round(qzTL*2);var p=10+bonus;qzP+=p;toast('+'+p+' ball!','ok');}
+    else if(o===-1)toast('Vaqt tugadi!','err');
+    else toast('Xato!','err');
+    setTimeout(function(){qzI++;drawQZ();},1100);
+}
+function drawQZR(){
+    var a=document.getElementById('qzArea');var max=qzQ.length*40;var pct=Math.round(qzP/Math.max(1,max)*100);
+    var sc=pct>=80?5:pct>=60?4:pct>=40?3:pct>=20?2:1;
+    var st='';for(var s=0;s<5;s++)st+=s<sc?'<i class="fas fa-star" style="color:var(--gold)"></i>':'<i class="far fa-star" style="color:var(--border)"></i>';
+    addPts(qzP);prof.qt++;if(pct>=90)prof.pq++;saveProf();
+    a.innerHTML='<div class="qz-game active"><div class="qz-result"><div class="stars">'+st+'</div><div class="big">'+qzP+'</div><div class="sub">Jami ball ('+pct+'%)</div>'+
+    '<button class="btn btn-mint" onclick="initQZ()"><i class="fas fa-redo"></i> Qayta</button><button class="btn btn-ghost" onclick="initQZ()" style="margin-left:6px"><i class="fas fa-list"></i> Boshqa tur</button></div></div>';
+}
+
+/* ===== MADANIYAT ===== */
+function initCUL(){
+    var a=document.getElementById('culArea');var items=D[lang].culture;var clr=D[lang].color;
+    var h='<div class="cul-grid">';
+    for(var i=0;i<items.length;i++){
+        var it=items[i];
+        h+='<div class="card cul-card" onclick="culDet('+i+')"><img src="https://picsum.photos/seed/'+E(it.img)+'/500/280.jpg" alt="'+E(it.title)+'"><div class="body"><h3>'+E(it.title)+'</h3><p>'+E(it.text.substring(0,80))+'...</p><span class="tag" style="background:'+clr+'15;color:'+clr+'">'+E(it.tag)+'</span></div></div>';
+    }
+    h+='</div>';a.innerHTML=h;
+}
+function culDet(i){var items=D[lang].culture;if(!items[i])return;showModal(items[i].title,'<p>'+E(items[i].text)+'</p>');}
+
+/* ===== PROFIL ===== */
+function initPRF(){
+    var a=document.getElementById('prfArea');
+    var badges=[
+        {n:"Birinchi qadam",i:'fa-shoe-prints',ok:prof.wl>0},
+        {n:'10 so\'z',i:'fa-book',ok:prof.wl>=10},
+        {n:'50 so\'z',i:'fa-graduation-cap',ok:prof.wl>=50},
+        {n:'Quiz ustasi',i:'fa-bolt',ok:prof.qt>=5},
+        {n:'Mukammal',i:'fa-trophy',ok:prof.pq>=1},
+        {n:'100 ball',i:'fa-coins',ok:pts>=100},
+        {n:'500 ball',i:'fa-gem',ok:pts>=500},
+        {n:'1000 ball',i:'fa-crown',ok:pts>=1000}
+    ];
+    var bh='';for(var i=0;i<badges.length;i++){var b=badges[i];bh+='<div class="prf-badge '+(b.ok?'has':'no')+'"><div class="ico"><i class="fas '+b.i+'" style="color:'+(b.ok?'var(--gold)':'#2a4060')+'"></i></div><div class="nm">'+E(b.n)+'</div></div>';}
+    a.innerHTML='<div class="card prf-hero"><div class="prf-avatar">'+E(prof.name.charAt(0))+'</div><div class="prf-name">'+E(prof.name)+'</div><div class="prf-date"><i class="fas fa-calendar"></i> Qo\'shilgan: '+E(prof.date)+'</div></div>'+
+    '<div class="prf-stats"><div class="prf-stat"><div class="n">'+prof.wl+'</div><div class="l">O\'rganilgan so\'zlar</div></div><div class="prf-stat"><div class="n">'+prof.qt+'</div><div class="l">Quizlar</div></div><div class="prf-stat"><div class="n">'+pts+'</div><div class="l">Jami ball</div></div></div>'+
+    '<div class="prf-badges"><h3><i class="fas fa-medal"></i> Yutuqlar</h3><div class="prf-badge-grid">'+bh+'</div></div>'+
+    '<div style="text-align:center"><button class="btn btn-red" onclick="profReset()"><i class="fas fa-trash-alt"></i> Barcha ma\'lumotlarni tozalash</button></div>';
+}
+function profReset(){showModal('Diqqat!','<p><i class="fas fa-exclamation-triangle" style="color:var(--pink)"></i> Barcha ma\'lumotlaringiz (ballar, statistika, yutuqlar) o\'chiriladi! Qaytarib bo\'lmaydi!</p>','Ha, tozalash','doReset()');}
+function doReset(){pts=0;prof={name:"O'quvchi",date:new Date().toLocaleDateString('uz'),wl:0,qt:0,pq:0};grScored={};localStorage.removeItem('lm_pts');localStorage.removeItem('lm_prof');document.getElementById('coinDisp').textContent='0';hideModal();toast('Malumotlar tozalandi','info');initPRF();}
+
+/* ===== INIT ===== */
+document.getElementById('coinDisp').textContent=pts;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hideModal();});
+</script>
+</body>
+</html>
